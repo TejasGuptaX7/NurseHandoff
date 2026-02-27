@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Patient {
+  id          Int       @id @default(autoincrement())
+  name        String
+  age         Int
+  room        String
+  bed         String
+  diagnosis   String
+  physician   String
+  allergies   String    @default("")
+  codeStatus  String    @default("Full Code")
+  createdAt   DateTime  @default(now())
+  handoffs    Handoff[]
+}
+
+model Handoff {
+  id            Int      @id @default(autoincrement())
+  patientId     Int
+  patient       Patient  @relation(fields: [patientId], references: [id])
+  nurseOut      String
+  nurseIn       String   @default("")
+  shift         String
+  rawTranscript String   @default("")
+  summary       String   @default("")
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+  qaPairs       QA[]
+}
+
+model QA {
+  id        Int     @id @default(autoincrement())
+  handoffId Int
+  handoff   Handoff @relation(fields: [handoffId], references: [id])
+  question  String
+  answer    String
+}
